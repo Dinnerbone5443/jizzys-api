@@ -1,0 +1,18 @@
+{
+  "nim": {
+    "name": "NVIDIA NIM",
+    "url": "https://integrate.api.nvidia.com"
+  },
+  "sera": {
+    "name": "Seraphyn AI",
+    "url": "https://seraphyn.ai/api"
+  },
+  "puter": {
+    "name": "Puter AI",
+    "url": "https://api.puter.com/v1"
+  },
+  "gpt4": {
+    "name": "GPT4Free",
+    "url": "https://dinnerbone5443-hug.hf.space"
+  }
+}
