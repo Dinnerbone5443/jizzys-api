@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dinnerbone5443 API Hub</title>
+    <style>
+        :root { --bg: #09090b; --panel: #18181b; --accent: #38bdf8; --text: #f4f4f5; --muted: #a1a1aa; }
+        body { font-family: ui-sans-serif, system-ui, sans-serif; background: var(--bg); color: var(--text); display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+        .container { background: var(--panel); padding: 2.5rem; border-radius: 1rem; width: 100%; max-width: 450px; box-shadow: 0 10px 25px rgba(0,0,0,0.5); border: 1px solid #27272a; }
+        h2 { margin: 0 0 1.5rem 0; color: var(--accent); text-align: center; font-weight: 600; letter-spacing: -0.5px; }
+        select, input { width: 100%; padding: 0.85rem; margin-bottom: 1rem; border-radius: 0.5rem; border: 1px solid #3f3f46; background: var(--bg); color: var(--text); font-size: 1rem; box-sizing: border-box; transition: border 0.2s; cursor: pointer; }
+        select:focus, input:focus { outline: none; border-color: var(--accent); }
+        .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1rem; background: #0f0f11; padding: 1rem; border-radius: 0.5rem; border: 1px solid #27272a; }
+        .stat-box { text-align: center; }
+        .stat-val { font-size: 1.25rem; font-weight: bold; color: var(--accent); }
+        .stat-label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 0.25rem; }
+        .help-text { font-size: 0.85rem; color: var(--muted); text-align: center; margin-top: 1.5rem; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Jizzy's API Hub :D</h2>
+        
+        <select id="providerSelect"></select>
+        <input type="text" id="outputUrl" readonly title="Click to copy">
+        
+        <div class="stats-grid">
+            <div class="stat-box">
+                <div class="stat-val" id="usageCount">0</div>
+                <div class="stat-label">Total Requests</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-val" id="avgTime">0ms</div>
+                <div class="stat-label">Avg Latency</div>
+            </div>
+        </div>
+
+        <p class="help-text">Touch Grass <b>Daily</b> Every second</p>
+    </div>
+
+    <script>
+        const host = window.location.origin;
+        let statsData = {};
+
+        // Fetch endpoints and stats in parallel
+        Promise.all([
+            fetch('/api/endpoints').then(res => res.json()),
+            fetch('/api/stats').then(res => res.json())
+        ]).then(([endpoints, stats]) => {
+            statsData = stats;
+            const select = document.getElementById('providerSelect');
+            
+            for (const [nickname, info] of Object.entries(endpoints)) {
+                let opt = document.createElement('option');
+                opt.value = nickname;
+                opt.textContent = info.name;
+                select.appendChild(opt);
+            }
+            
+            const updateUI = () => {
+                const selected = select.value;
+                document.getElementById('outputUrl').value = `${host}/${selected}/v1`;
+                
+                // Update stats based on selection
+                if(statsData[selected]) {
+                    document.getElementById('usageCount').textContent = statsData[selected].count;
+                    document.getElementById('avgTime').textContent = statsData[selected].avgTime + 'ms';
+                }
+            };
+
+            select.addEventListener('change', updateUI);
+            updateUI();
+        });
+
+        // Copy to clipboard logic
+        document.getElementById('outputUrl').addEventListener('click', function() {
+            this.select();
+            navigator.clipboard.writeText(this.value).then(() => {
+                const originalBg = this.style.backgroundColor;
+                this.style.backgroundColor = '#166534'; // flash green
+                setTimeout(() => this.style.backgroundColor = originalBg, 200);
+            });
+        });
+    </script>
+</body>
+</html>
